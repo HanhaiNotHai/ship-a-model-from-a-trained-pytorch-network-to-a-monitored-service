@@ -199,7 +199,7 @@ def validate_request(payload: dict[str, int | float]):
     if not payload:
         return row, errors
 
-    for k in sorted(payload.keys()):
+    for k in sorted(payload):
         errors.append(f'unknown field: {k}')
 
     return None, errors
