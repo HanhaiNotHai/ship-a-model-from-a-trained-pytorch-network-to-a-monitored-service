@@ -95,11 +95,56 @@ class DeliveryNet(nn.Module):
     def forward(self, x: Tensor) -> Tensor:
         return self.layers((x - self.mean) / self.std)
 
-# Step 4 - train_model (not yet solved)
-# TODO: implement
+# Step 4 - train_model
+import numpy as np
+import torch
+from torch import nn
 
-# Step 5 - predict_proba (not yet solved)
-# TODO: implement
+
+def train_model(
+    X: NDArray,
+    y: NDArray,
+    seed: int = 0,
+    epochs: int = 8,
+    lr: float = 1e-2,
+    batch_size: int = 64,
+    hidden: int = 32,
+):
+    """Seeded training of a DeliveryNet; returns (model, per-epoch mean losses)."""
+
+    set_seed(seed)
+
+    mean = X.mean(axis=0)
+    std = np.maximum(X.std(axis=0), 1e-6)
+
+    m = DeliveryNet(mean, std, hidden)
+
+    dataloader = make_loader(X, y, batch_size, seed)
+
+    opt = torch.optim.Adam(m.parameters(), lr)
+    loss_fn = nn.CrossEntropyLoss()
+
+    epoch_losses = []
+    for _ in range(epochs):
+        sum_loss = 0.0
+        for x, y in dataloader:
+            opt.zero_grad()
+            loss = loss_fn(m(x), y)
+            sum_loss += loss.item()
+            loss.backward()
+            opt.step()
+        epoch_losses.append(sum_loss / len(dataloader))
+
+    return m, epoch_losses
+
+# Step 5 - predict_proba
+import numpy as np
+import torch
+
+
+def predict_proba(model, X):
+    """Probability of class 1 for each row, as a NumPy array, in eval mode without gradients."""
+    pass
 
 # Step 6 - validate_request (not yet solved)
 # TODO: implement
