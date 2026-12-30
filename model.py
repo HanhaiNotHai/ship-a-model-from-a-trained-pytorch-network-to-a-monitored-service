@@ -49,7 +49,7 @@ import random
 import torch
 
 
-def set_seed(seed):
+def set_seed(seed: int):
     """Seed Python's random, NumPy and PyTorch."""
 
     random.seed(seed)
