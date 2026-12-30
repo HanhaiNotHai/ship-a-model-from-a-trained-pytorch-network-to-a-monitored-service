@@ -281,16 +281,51 @@ def batch_predict(model: DeliveryNet, rows: list[list[float]], max_batch: int = 
 
 # Step 11 - quantize_weights
 import copy
+
 import torch
 from torch import nn
 
 
-def quantize_weights(model, bits=8):
+@torch.no_grad()
+def quantize_weights(model: DeliveryNet, bits: int = 8):
     """Copy of model with per-row symmetric fake-quantized Linear weights, and its size report."""
-    pass
 
-# Step 12 - drift_report (not yet solved)
-# TODO: implement
+    L = 2 ** (bits - 1) - 1
+
+    m = copy.deepcopy(model)
+    weights = 0
+    biases = 0
+    rows = 0
+
+    for layer in m.modules():
+        if isinstance(layer, nn.Linear):
+            w = layer.weight
+            s = w.abs().amax(dim=1, keepdim=True) / L
+            s = torch.where(s == 0, 1, s)
+            w.copy_(torch.clamp(torch.round(w / s), -L, L) * s)
+
+            weights += w.numel()
+            rows += layer.out_features
+            if layer.bias is not None:
+                biases += layer.bias.numel()
+
+    float_bytes = 4 * (weights + biases)
+    quantized_bytes = weights * bits // 8 + 4 * (biases + rows)
+    ratio = round(float_bytes / quantized_bytes, 2)
+
+    return m, {
+        'float_bytes': float_bytes,
+        'quantized_bytes': quantized_bytes,
+        'ratio': ratio,
+    }
+
+# Step 12 - drift_report
+import numpy as np
+
+
+def drift_report(reference, live, names, bins=10, threshold=0.2):
+    """PSI per column and the columns above threshold."""
+    pass
 
 # Step 13 - shadow_compare (not yet solved)
 # TODO: implement
