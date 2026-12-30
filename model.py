@@ -206,12 +206,23 @@ def validate_request(payload: dict[str, int | float]):
 
 # Step 7 - save_artifact
 import io
+
 import torch
 
 
-def save_artifact(model, metadata):
+def save_artifact(model: DeliveryNet, metadata: dict):
     """Bytes holding the state dict, the hidden width and the metadata."""
-    pass
+
+    buffer = io.BytesIO()
+    torch.save(
+        {
+            'state_dict': model.state_dict(),
+            'hidden': model.layers[0].out_features,
+            'metadata': metadata,
+        },
+        buffer,
+    )
+    return buffer.getvalue()
 
 # Step 8 - load_artifact (not yet solved)
 # TODO: implement
