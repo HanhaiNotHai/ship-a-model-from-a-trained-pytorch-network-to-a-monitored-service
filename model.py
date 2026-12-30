@@ -142,12 +142,20 @@ import numpy as np
 import torch
 
 
-def predict_proba(model, X):
+@torch.inference_mode()
+def predict_proba(model: nn.Module, X: NDArray):
     """Probability of class 1 for each row, as a NumPy array, in eval mode without gradients."""
-    pass
 
-# Step 6 - validate_request (not yet solved)
-# TODO: implement
+    model.eval()
+
+    x = torch.as_tensor(X, dtype=torch.float32)
+
+    return torch.softmax(model(x), dim=-1)[:, 1].numpy()
+
+# Step 6 - validate_request
+def validate_request(payload):
+    """(row, []) for a valid request, (None, errors) otherwise."""
+    pass
 
 # Step 7 - save_artifact (not yet solved)
 # TODO: implement
