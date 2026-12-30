@@ -143,7 +143,7 @@ import torch
 
 
 @torch.inference_mode()
-def predict_proba(model: nn.Module, X: NDArray):
+def predict_proba(model: DeliveryNet, X: NDArray):
     """Probability of class 1 for each row, as a NumPy array, in eval mode without gradients."""
 
     model.eval()
