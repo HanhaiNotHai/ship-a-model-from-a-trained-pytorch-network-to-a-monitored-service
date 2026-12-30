@@ -58,12 +58,17 @@ def set_seed(seed: int):
 
 # Step 2 - make_loader
 import torch
+from numpy.typing import NDArray
 from torch.utils.data import DataLoader, TensorDataset
 
 
-def make_loader(X, y, batch_size=64, seed=0, shuffle=True):
+def make_loader(X: NDArray, y: NDArray, batch_size: int = 64, seed: int = 0, shuffle: bool = True):
     """DataLoader over float32 X and int64 y, shuffled by its own seeded generator."""
-    pass
+
+    dataset = TensorDataset(
+        torch.as_tensor(X, dtype=torch.float32), torch.as_tensor(y, dtype=torch.int64)
+    )
+    return DataLoader(dataset, batch_size, shuffle, generator=torch.Generator().manual_seed(seed))
 
 # Step 3 - DeliveryNet (not yet solved)
 # TODO: implement
