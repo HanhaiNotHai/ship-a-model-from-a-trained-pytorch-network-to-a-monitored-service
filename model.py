@@ -246,15 +246,27 @@ def load_artifact(blob: bytes):
 
 # Step 9 - export_model
 import io
+
 import torch
 
 
-def export_model(model, example_input):
+@torch.inference_mode()
+def export_model(model: DeliveryNet, example_input: NDArray):
     """Trace the model in eval mode and return TorchScript bytes."""
-    pass
 
-# Step 10 - batch_predict (not yet solved)
-# TODO: implement
+    model.eval()
+    buffer = io.BytesIO()
+    torch.jit.save(torch.jit.trace(model, example_input), buffer)
+    return buffer.getvalue()
+
+# Step 10 - batch_predict
+import numpy as np
+import torch
+
+
+def batch_predict(model, rows, max_batch=32):
+    """(probs in request order, number of forward passes), chunks of at most max_batch."""
+    pass
 
 # Step 11 - quantize_weights (not yet solved)
 # TODO: implement
