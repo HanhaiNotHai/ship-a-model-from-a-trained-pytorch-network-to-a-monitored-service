@@ -264,12 +264,30 @@ import numpy as np
 import torch
 
 
-def batch_predict(model, rows, max_batch=32):
+@torch.inference_mode()
+def batch_predict(model: DeliveryNet, rows: list[list[float]], max_batch: int = 32):
     """(probs in request order, number of forward passes), chunks of at most max_batch."""
-    pass
 
-# Step 11 - quantize_weights (not yet solved)
-# TODO: implement
+    model.eval()
+
+    probs = []
+    calls = 0
+    for i in range(0, len(rows), max_batch):
+        probs += torch.softmax(model(torch.as_tensor(rows[i : i + max_batch])), dim=-1)[
+            :, 1
+        ].tolist()
+        calls += 1
+    return probs, calls
+
+# Step 11 - quantize_weights
+import copy
+import torch
+from torch import nn
+
+
+def quantize_weights(model, bits=8):
+    """Copy of model with per-row symmetric fake-quantized Linear weights, and its size report."""
+    pass
 
 # Step 12 - drift_report (not yet solved)
 # TODO: implement
