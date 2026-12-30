@@ -153,12 +153,65 @@ def predict_proba(model: nn.Module, X: NDArray):
     return torch.softmax(model(x), dim=-1)[:, 1].numpy()
 
 # Step 6 - validate_request
-def validate_request(payload):
-    """(row, []) for a valid request, (None, errors) otherwise."""
-    pass
+def check(payload: dict[str, int | float], k: str, if_whole_number: bool, lo: int, hi: int):
+    if k not in payload:
+        return f'missing: {k}'
 
-# Step 7 - save_artifact (not yet solved)
-# TODO: implement
+    v = payload[k]
+    del payload[k]
+
+    if v is None:
+        return f'missing: {k}'
+
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return f'not a number: {k}'
+
+    if if_whole_number and not v.is_integer():
+        return f'not a whole number: {k}'
+
+    if not lo <= v <= hi:
+        return f'out of range: {k}'
+
+    return float(v)
+
+
+def validate_request(payload: dict[str, int | float]):
+    """(row, []) for a valid request, (None, errors) otherwise."""
+
+    row = []
+    errors = []
+
+    for args in (
+        ('distance_km', False, 0, 100),
+        ('items', True, 1, 50),
+        ('hour', True, 0, 23),
+        ('driver_rating', False, 1, 5),
+        ('traffic_index', False, 0, 2),
+        ('rain', True, 0, 1),
+    ):
+        res = check(payload, *args)
+        if isinstance(res, str):
+            errors.append(res)
+            row = None
+        elif row is not None:
+            row.append(res)
+
+    if not payload:
+        return row, errors
+
+    for k in sorted(payload.keys()):
+        errors.append(f'unknown field: {k}')
+
+    return None, errors
+
+# Step 7 - save_artifact
+import io
+import torch
+
+
+def save_artifact(model, metadata):
+    """Bytes holding the state dict, the hidden width and the metadata."""
+    pass
 
 # Step 8 - load_artifact (not yet solved)
 # TODO: implement
